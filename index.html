@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f4">
+  <title>Assettler · 자산 현황</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M3 17.5 12 4l9 13.5M7 17.5l5-7 5 7M3 20h18"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="m3 9 9-5 9 5H3Zm2 11h14M7 12v5m5-5v5m5-5v5"/></symbol>
+    <symbol id="i-stock" viewBox="0 0 24 24"><path d="m4 17 6-6 4 4 6-8m-5 0h5v5"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3.5 11 8.5-7 8.5 7M6 10v10h12V10m-8 10v-6h4v6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 20 4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Zm10-12 3 3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M8 20h8m-4-4v4"/></symbol>
+  </svg>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"><svg class="icon"><use href="#i-logo"/></svg></span>assettler<span class="brand-period">.</span></div>
+    <nav aria-label="자산 유형" id="navigation">
+      <p class="nav-label">내 자산</p>
+      <button type="button" data-filter="all" aria-current="page"><svg class="icon"><use href="#i-grid"/></svg>전체 자산</button>
+      <button type="button" data-filter="deposit"><svg class="icon"><use href="#i-bank"/></svg>예금</button>
+      <button type="button" data-filter="stock"><svg class="icon"><use href="#i-stock"/></svg>주식</button>
+      <button type="button" data-filter="property"><svg class="icon"><use href="#i-home"/></svg>부동산</button>
+    </nav>
+    <p class="local-note"><svg class="icon"><use href="#i-device"/></svg>이 브라우저에 저장</p>
+  </aside>
+  <main>
+    <div class="page">
+      <header class="page-head">
+        <div><h1>자산 현황</h1><p>예금, 주식, 부동산을 한곳에서 관리하세요.</p></div>
+        <button type="button" class="button primary" id="add-asset"><svg class="icon"><use href="#i-plus"/></svg>자산 추가</button>
+      </header>
+
+      <div class="notice" id="sample-notice" hidden>
+        <p><strong>예시 자산</strong> 실제 자산을 등록하면 예시 데이터는 사라져요.</p>
+        <button type="button" id="clear-sample" class="text-button">예시 지우기 <svg class="icon"><use href="#i-arrow"/></svg></button>
+      </div>
+      <p id="storage-warning" class="warning" role="alert" hidden></p>
+      <p id="status" class="sr-only" role="status"></p>
+
+      <section class="overview" aria-label="전체 자산 요약">
+        <article class="balance">
+          <div class="balance-decoration" aria-hidden="true"></div>
+          <div class="balance-content">
+            <h2>총자산</h2>
+            <p class="balance-value"><span id="total-amount">0</span><span class="currency">원</span></p>
+            <p class="balance-caption">등록한 자산 <strong id="total-count">0개</strong></p>
+          </div>
+        </article>
+        <article class="allocation">
+          <h2>자산 구성</h2>
+          <div class="allocation-body">
+            <div class="donut" id="donut" aria-hidden="true"><div class="donut-hole"></div></div>
+            <ul id="legend" class="legend"></ul>
+          </div>
+        </article>
+      </section>
+
+      <section class="asset-section" aria-labelledby="assets-title">
+        <div class="section-head"><h2 id="assets-title" tabindex="-1">자산 목록</h2><span id="list-count"></span></div>
+        <div id="asset-table" class="table-card" hidden>
+          <table>
+            <thead><tr><th scope="col">자산명</th><th scope="col">유형</th><th scope="col" class="amount-cell">현재 금액</th><th scope="col"><span class="sr-only">관리</span></th></tr></thead>
+            <tbody id="asset-rows"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="empty-assets" hidden>
+          <p id="empty-label"></p>
+          <button type="button" id="empty-add" class="text-button">자산 추가 <svg class="icon"><use href="#i-plus"/></svg></button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="asset-dialog" aria-labelledby="form-title">
+    <div class="dialog-head"><h2 id="form-title">자산 추가</h2><button type="button" class="icon-button" id="close-form" aria-label="닫기"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <form id="asset-form">
+      <p id="sample-form-note" class="field-note" hidden>저장하면 예시 자산이 사라지고 내 자산이 표시됩니다.</p>
+      <label for="asset-type">유형</label>
+      <select id="asset-type" name="type" required>
+        <option value="deposit">예금</option><option value="stock">주식</option><option value="property">부동산</option>
+      </select>
+      <label for="asset-name">자산명</label>
+      <input id="asset-name" name="name" maxlength="60" required>
+      <label for="asset-amount">현재 금액 (원)</label>
+      <input id="asset-amount" name="amount" inputmode="numeric" maxlength="21" placeholder="0" aria-describedby="amount-hint" required>
+      <p class="field-note" id="amount-hint">예금은 잔액, 주식과 부동산은 현재 평가액을 입력하세요.</p>
+      <label for="asset-note">메모 <span>(선택)</span></label>
+      <input id="asset-note" name="note" maxlength="100">
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" id="cancel-form" class="button secondary">취소</button><button class="button primary" type="submit">저장</button></div>
+    </form>
+  </dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <div class="dialog-head"><h2 id="delete-title">자산 삭제</h2></div>
+    <p id="delete-description"></p>
+    <p id="delete-error" class="form-error" role="alert" hidden></p>
+    <div class="dialog-actions"><button type="button" id="cancel-delete" class="button secondary">취소</button><button type="button" id="confirm-delete" class="button danger">삭제</button></div>
+  </dialog>
+</body>
+</html>
